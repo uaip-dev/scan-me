@@ -1,0 +1,28 @@
+node_modules
+.git
+.gitignore
+Dockerfile
+.dockerignore
+
+# Local runtime scan history — may contain private targets. Never bake into the image.
+data/history.json
+
+# Docs / dev-only
+README.md
+PLAN.md
+
+# Deep-render / Playwright output (feature excluded in this image)
+test-results
+playwright-report
+tests
+crawl.json
+
+# Env / logs / editor
+.env
+.env.*
+*.local
+*.log
+.vscode
+.idea
+.DS_Store
+Thumbs.db

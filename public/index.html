@@ -15,7 +15,10 @@
       <button type="submit" id="scanBtn">Scan</button>
     </form>
     <label class="force"><input type="checkbox" id="force" /> Force rescan (ignore 1-hour cache)</label>
-    <label class="force"><input type="checkbox" id="deep" /> Deep render — real browser via @uaip/locator (slower; maps the rendered form/input surface)</label>
+    <!-- Deep render (real browser via @uaip/locator) is disabled on this hosted
+         instance — no Chromium in the image. Hidden so it isn't a dead option;
+         the checkbox stays in the DOM so app.js keeps working (stays unchecked). -->
+    <label class="force" hidden><input type="checkbox" id="deep" /> Deep render — real browser via @uaip/locator (slower; maps the rendered form/input surface)</label>
     <p class="disclaimer">Only scan sites you own or have permission to test. Passive checks only. Same domain is cached for 1 hour.</p>
   </header>
 

@@ -10,6 +10,11 @@ data/history.json
 .env.*
 *.local
 
+# Deployment scripts — contain internal infra details (GCP project, service
+# accounts, domains). Keep local; do not publish.
+deploy-scan.sh
+deploy*.sh
+
 # Logs
 *.log
 npm-debug.log*

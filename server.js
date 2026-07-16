@@ -13,16 +13,21 @@ import {
   exportCsv,
 } from "./lib/store.js";
 import { getUaipMeta } from "./lib/uaip.js";
+import { securityHeaders, rateLimit } from "./lib/security.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = process.env.PORT || 3000;
 const CACHE_WINDOW_MS = 60 * 60 * 1000; // 1 hour per domain
 
+// Cloud Run terminates TLS at the edge — trust X-Forwarded-* so req.ip is the
+// real client (used by the rate limiter) and HSTS/secure detection is correct.
+app.set("trust proxy", true);
+app.use(securityHeaders); // hardening headers on every response
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
-app.post("/api/scan", async (req, res) => {
+app.post("/api/scan", rateLimit, async (req, res) => {
   const { url, force, deep } = req.body || {};
   if (!url || typeof url !== "string") {
     return res.status(400).json({ error: "Missing 'url' in request body." });
