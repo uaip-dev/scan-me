@@ -22,7 +22,7 @@ form.addEventListener("submit", async (e) => {
     const res = await fetch("/api/scan", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url, force: forceEl.checked, deep: deepEl.checked }),
+      body: JSON.stringify({ url, force: forceEl.checked, deep: false }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Scan failed.");
@@ -223,10 +223,10 @@ function renderDeep(d) {
   const el = document.getElementById("deepInfo");
   if (!panel || !el) return;
   const dp = d.deep;
-  if (!dp) {
-    panel.hidden = true; // deep render wasn't requested for this scan
-    return;
-  }
+  // Deep render is excluded from this hosted product — always keep this panel
+  // hidden. This also suppresses cached results that still carry old deep data.
+  panel.hidden = true;
+  return;
   panel.hidden = false;
 
   if (!dp.available) {

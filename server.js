@@ -19,6 +19,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = process.env.PORT || 3000;
 const CACHE_WINDOW_MS = 60 * 60 * 1000; // 1 hour per domain
+// Deep render (real browser via @uaip/locator) is OFF unless explicitly enabled.
+// The hosted image ships no Chromium, so attempting it only fails — this keeps
+// it from ever being invoked. Local dev can set ENABLE_DEEP_RENDER=1 after
+// `npx playwright install chromium`.
+const ENABLE_DEEP = /^(1|true|yes)$/i.test(process.env.ENABLE_DEEP_RENDER || "");
 
 // Cloud Run terminates TLS at the edge — trust X-Forwarded-* so req.ip is the
 // real client (used by the rate limiter) and HSTS/secure detection is correct.
@@ -40,9 +45,11 @@ app.post("/api/scan", rateLimit, async (req, res) => {
     return res.status(400).json({ error: e.message });
   }
 
+  // Deep render only runs when explicitly enabled on this instance (default off).
+  const wantDeep = ENABLE_DEEP && !!deep;
   // A deep render is expensive and different from a cached passive scan, so a deep
   // request always runs fresh (like force).
-  if (!force && !deep) {
+  if (!force && !wantDeep) {
     const recent = recentByDomain(domain, CACHE_WINDOW_MS);
     if (recent) {
       const ageMin = Math.round((Date.now() - new Date(recent.scannedAt).getTime()) / 60000);
@@ -51,7 +58,7 @@ app.post("/api/scan", rateLimit, async (req, res) => {
   }
 
   try {
-    const result = await runScan(url, { deep: !!deep });
+    const result = await runScan(url, { deep: wantDeep });
     const record = saveScan(result);
     res.json({ ...result, cached: false, recordId: record.id });
   } catch (err) {
