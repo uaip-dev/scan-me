@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan Me — Website Security Scanner</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="hero">
+    <h1>🛡️ Scan Me</h1>
+    <p>Passive website security scanner — headers, TLS, exposed versions &amp; known CVEs.</p>
+    <form id="scanForm">
+      <input type="text" id="url" placeholder="example.com" autocomplete="off" spellcheck="false" />
+      <button type="submit" id="scanBtn">Scan</button>
+    </form>
+    <label class="force"><input type="checkbox" id="force" /> Force rescan (ignore 1-hour cache)</label>
+    <label class="force"><input type="checkbox" id="deep" /> Deep render — real browser via @uaip/locator (slower; maps the rendered form/input surface)</label>
+    <p class="disclaimer">Only scan sites you own or have permission to test. Passive checks only. Same domain is cached for 1 hour.</p>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-head">
+        <h2>History</h2>
+        <div class="side-actions">
+          <a href="/api/export?format=json" class="mini">JSON</a>
+          <a href="/api/export?format=csv" class="mini">CSV</a>
+          <button id="clearBtn" class="mini danger" title="Clear history">Clear</button>
+        </div>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </aside>
+
+    <main id="results" hidden>
+      <section class="scorecard">
+        <div class="grade" id="gradeBadge">–</div>
+        <div class="score-meta">
+          <div id="targetName" class="target"></div>
+          <div id="scoreText" class="score-text"></div>
+          <div id="scannedAt" class="muted"></div>
+          <div id="cachedBadge" class="cached" hidden></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Host / Location</h2>
+        <div id="hostInfo"></div>
+      </section>
+
+      <section class="panel" id="deepPanel" hidden>
+        <h2>Deep Render — Rendered Surface</h2>
+        <div id="deepInfo"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Security Headers</h2>
+        <div id="headersList"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Technologies Detected</h2>
+        <div id="techList"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Information Disclosure</h2>
+        <div id="disclosures"></div>
+      </section>
+
+      <section class="panel">
+        <h2>TLS / Certificate</h2>
+        <div id="tlsInfo"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Components &amp; Plugins</h2>
+        <div id="componentsInfo"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Known Vulnerabilities (CVE)</h2>
+        <div id="cveInfo"></div>
+      </section>
+
+      <section class="panel companion">
+        <h2>Next step: End-to-end tests</h2>
+        <div id="uaipInfo"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="loading" hidden><div class="spinner"></div><span>Scanning…</span></div>
+  <div id="error" class="error" hidden></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

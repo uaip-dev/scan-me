@@ -1,0 +1,20 @@
+{
+  "name": "scan-me",
+  "version": "1.0.0",
+  "description": "Simple passive website security scanner — headers, TLS, version exposure, CVE correlation",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "update:retiredb": "node -e \"fetch('https://raw.githubusercontent.com/RetireJS/retire.js/master/repository/jsrepository.json').then(r=>r.text()).then(t=>require('fs').writeFileSync('data/retire-jsrepository.json',t)).then(()=>console.log('retire.js DB updated'))\"",
+    "update:wappalyzer": "node scripts/update-wappalyzer.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@uaip/locator": "^0.1.1",
+    "express": "^4.19.2"
+  }
+}
